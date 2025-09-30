@@ -4,15 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book Notes</title>
+    <link rel="stylesheet" href="styles/styles.css">
 </head>
 <body>
     <header>
         <h1>Kfir's Book List</h1>
         <nav>
-            <form action="/new" method="post">
+            <form action="/new" method="get">
                 <button type="submit">New Book</button>
+            </form>
+            <form action="/sort" method="get">
+                <label for="sort">Sort By: </label>
+                <button type="submit" name="sort" value="date_read">Date</button>
+                <button type="submit" name="sort" value="rating">Rating</button>
             </form>
         </nav>
     </header>
+    <main>
+        <% books.forEach(book => { %>
+         <article>
+            <h2><%= book.title %> by <%= book.author %></h2>
+            <h3>Read at: <%= book.date_read %> | My Rating: <%= book.rating %></h3>
+            <p>
+                <%= book.notes %>
+            </p>
+            <form action="/<%= book.id %>/edit" method="get">
+                <button type="submit">EDIT</button>
+            </form>
+            <form action="/<%= book.id %>/delete" method="post">
+                <button type="submit">REMOVE</button>
+            </form>
+         </article>
+        <% }) %>
+    </main>
 </body>
 </html>

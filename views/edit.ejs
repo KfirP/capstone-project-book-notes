@@ -1,11 +1,70 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= pageTitle %></title>
-</head>
-<body>
+    <link rel="stylesheet" href="styles/styles.css" />
+  </head>
+  <body>
     <h1><%= pageTitle %></h1>
-</body>
+    <% if (pageTitle === "New Book") { %>
+    <form action="/new" method="post">
+      <label for="isbn">ISBN</label>
+      <input type="text" name="isbn" placeholder="ISBN #" />
+      <br />
+      <label for="title">Title</label>
+      <input type="text" name="title" placeholder="Book Title" />
+      <br />
+      <label for="author">Author</label>
+      <input type="text" name="author" placeholder="Author" />
+      <br />
+      <label for="rating">Rating</label>
+      <input
+        type="number"
+        min="0"
+        max="10"
+        name="rating"
+        placeholder="Rating"
+      />
+      <br />
+      <label for="date">Date read</label>
+    <input type="date" name="date" value="<%= new Date().toISOString().slice(0, 10) %>" />
+      <br />
+      <h3>My Notes</h3>
+      <textarea name="notes"></textarea>
+      <br />
+      <input type="submit" value="Add Book" />
+    </form>
+    <% } else { %>
+    <form action="/<%= book.id %>/edit" method="post">
+      <label for="isbn">ISBN</label>
+      <input type="text" name="isbn" value="<%= book.isbn %>" placeholder="ISBN #" />
+      <br />
+      <label for="title">Title</label>
+      <input type="text" name="title" value="<%= book.title %>" placeholder="Book Title" />
+      <br />
+      <label for="author">Author</label>
+      <input type="text" name="author" value="<%= book.author %>" placeholder="Author" />
+      <br />
+      <label for="rating">Rating</label>
+      <input
+        type="number"
+        min="0"
+        max="10"
+        name="rating"
+        value="<%= book.rating %>"
+        placeholder="Rating"
+      />
+      <br />
+      <label for="date" >Date read</label>
+      <input type="date" name="date" value="<%= book.date_read ? book.date_read.toISOString().slice(0, 10) : '' %>"/>
+      <br />
+      <h3>My Notes</h3>
+      <textarea name="notes"><%= book.notes %></textarea>
+      <br />
+      <input type="submit" value="Update Book" />
+    </form>
+    <% } %>
+  </body>
 </html>
