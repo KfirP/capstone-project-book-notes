@@ -2,19 +2,23 @@ import axios from "axios";
 import pg from "pg";
 import bodyParser from "body-parser";
 import express from "express";
+import dotenv from "dotenv";
+
+// Load environment variables
+dotenv.config();
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static("public"));
 
 const db = new pg.Client({
-  host: "localhost",
-  port: 5432,
-  user: "postgres",
-  password: "postgres",
-  database: "book_notes",
+  host: process.env.DB_HOST || "localhost",
+  port: parseInt(process.env.DB_PORT) || 5432,
+  user: process.env.DB_USER || "postgres",
+  password: process.env.DB_PASSWORD || "postgres",
+  database: process.env.DB_NAME || "book_notes",
 });
 
 db.connect();
@@ -22,8 +26,17 @@ db.connect();
 let sortBy = "date_read";
 let books = [];
 
+// Whitelist of allowed sort columns to prevent SQL injection
+const allowedSortColumns = ['date_read', 'rating', 'title', 'author', 'id'];
+
 async function getBooks() {
   try {
+    // Validate sortBy parameter against whitelist
+    if (!allowedSortColumns.includes(sortBy)) {
+      console.error(`Invalid sort parameter: ${sortBy}`);
+      sortBy = 'date_read'; // fallback to default
+    }
+    
     const queryResult = await db.query(
       `SELECT * FROM books ORDER BY ${sortBy} DESC`
     );
@@ -45,7 +58,16 @@ app.get("/", async (req, res) => {
 });
 
 app.get("/sort", (req, res) => {
-  sortBy = req.query.sort;
+  const requestedSort = req.query.sort;
+  
+  // Validate sort parameter against whitelist
+  if (allowedSortColumns.includes(requestedSort)) {
+    sortBy = requestedSort;
+  } else {
+    console.warn(`Invalid sort parameter rejected: ${requestedSort}`);
+    // Keep current sortBy value, don't change it
+  }
+  
   res.redirect("/");
 });
 
@@ -121,3 +143,5 @@ app.post("/:id/delete", async (req, res) => {
 app.listen(port, () => {
   console.log(`listening on http://localhost:${port}`);
 });
+
+//TODO: use open library API to fetch book covers (currently offline i guess)
