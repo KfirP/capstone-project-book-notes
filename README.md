@@ -9,6 +9,9 @@ A full-stack web application for managing personal book notes, built with Node.j
 - Edit existing book entries
 - Delete books from collection
 - Server-side rendering with EJS templates
+- Comprehensive input validation and sanitization
+- XSS protection and SQL injection prevention
+- User-friendly error handling
 
 ## Prerequisites
 
@@ -86,6 +89,18 @@ The application will be available at `http://localhost:3000`
 ├── .env.example      # Environment variables template
 └── README.md         # This file
 ```
+
+## Input Validation
+
+The application includes comprehensive input validation:
+
+- **Title**: Required, 1-200 characters, HTML escaped
+- **Author**: Required, 1-100 characters, HTML escaped  
+- **ISBN**: Optional, max 50 characters, numbers/X/hyphens only
+- **Rating**: Integer between 0-10
+- **Date**: Valid ISO date format
+- **Notes**: Optional, max 2000 characters, HTML escaped
+- **IDs**: Positive integers only
 
 ## Environment Variables
 

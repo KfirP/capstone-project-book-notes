@@ -48,7 +48,7 @@ CREATE TABLE books (
 
 ### Key Components
 
-**Database Connection**: Direct PostgreSQL client connection established at startup with hardcoded credentials. Connection is global and reused across all requests.
+**Database Connection**: PostgreSQL client connection with robust error handling, automatic retry logic (5 attempts), and graceful shutdown. Connection status is monitored throughout application lifecycle.
 
 **Route Structure**:
 - `GET /` - Home page displaying all books with sorting capability
@@ -73,4 +73,4 @@ CREATE TABLE books (
 
 **Future Enhancement**: Comment in code mentions planned integration with Open Library API for book covers (currently offline).
 
-**Error Handling**: Basic error handling with console logging. Database errors redirect to home page without user feedback.
+**Error Handling**: Comprehensive error handling with user-friendly error pages, database connection validation middleware, and proper HTTP status codes. All database operations include retry logic and graceful degradation.
