@@ -1,70 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%= pageTitle %></title>
-    <link rel="stylesheet" href="styles/styles.css" />
-  </head>
-  <body>
+<%- include('header.ejs') %>
+
+<div class="container mt-5">
     <h1><%= pageTitle %></h1>
-    <% if (pageTitle === "New Book") { %>
-    <form action="/new" method="post">
-      <label for="isbn">ISBN</label>
-      <input type="text" name="isbn" placeholder="ISBN #" />
-      <br />
-      <label for="title">Title</label>
-      <input type="text" name="title" placeholder="Book Title" />
-      <br />
-      <label for="author">Author</label>
-      <input type="text" name="author" placeholder="Author" />
-      <br />
-      <label for="rating">Rating</label>
-      <input
-        type="number"
-        min="0"
-        max="10"
-        name="rating"
-        placeholder="Rating"
-      />
-      <br />
-      <label for="date">Date read</label>
-    <input type="date" name="date" value="<%= new Date().toISOString().slice(0, 10) %>" />
-      <br />
-      <h3>My Notes</h3>
-      <textarea name="notes"></textarea>
-      <br />
-      <input type="submit" value="Add Book" />
+
+    <form action="<%= typeof book !== 'undefined' ? '/' + book.id + '/edit' : '/new' %>" method="POST">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" class="form-control" id="title" name="title" value="<%= typeof book !== 'undefined' ? book.title : '' %>" required>
+        </div>
+        <div class="mb-3">
+            <label for="author" class="form-label">Author</label>
+            <input type="text" class="form-control" id="author" name="author" value="<%= typeof book !== 'undefined' ? book.author : '' %>" required>
+        </div>
+        <div class="mb-3">
+            <label for="isbn" class="form-label">ISBN</label>
+            <input type="text" class="form-control" id="isbn" name="isbn" value="<%= typeof book !== 'undefined' ? book.isbn : '' %>">
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="rating" class="form-label">Rating (0-10)</label>
+                <input type="number" class="form-control" id="rating" name="rating" min="0" max="10" value="<%= typeof book !== 'undefined' ? book.rating : '' %>" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="date" class="form-label">Date Read</label>
+                <input type="date" class="form-control" id="date" name="date" value="<%= typeof book !== 'undefined' ? new Date(book.date_read).toISOString().split('T')[0] : '' %>" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="notes" class="form-label">Notes</label>
+            <textarea class="form-control" id="notes" name="notes" rows="5"><%= typeof book !== 'undefined' ? book.notes : '' %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/" class="btn btn-secondary">Cancel</a>
     </form>
-    <% } else { %>
-    <form action="/<%= book.id %>/edit" method="post">
-      <label for="isbn">ISBN</label>
-      <input type="text" name="isbn" value="<%= book.isbn %>" placeholder="ISBN #" />
-      <br />
-      <label for="title">Title</label>
-      <input type="text" name="title" value="<%= book.title %>" placeholder="Book Title" />
-      <br />
-      <label for="author">Author</label>
-      <input type="text" name="author" value="<%= book.author %>" placeholder="Author" />
-      <br />
-      <label for="rating">Rating</label>
-      <input
-        type="number"
-        min="0"
-        max="10"
-        name="rating"
-        value="<%= book.rating %>"
-        placeholder="Rating"
-      />
-      <br />
-      <label for="date" >Date read</label>
-      <input type="date" name="date" value="<%= book.date_read ? book.date_read.toISOString().slice(0, 10) : '' %>"/>
-      <br />
-      <h3>My Notes</h3>
-      <textarea name="notes"><%= book.notes %></textarea>
-      <br />
-      <input type="submit" value="Update Book" />
-    </form>
-    <% } %>
-  </body>
-</html>
+</div>
+
+<%- include('footer.ejs') %>

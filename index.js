@@ -96,9 +96,6 @@ function requireDatabaseConnection(req, res, next) {
   next();
 }
 
-let sortBy = "date_read";
-let books = [];
-
 // Input validation rules
 const bookValidationRules = [
   body('isbn')
@@ -177,7 +174,7 @@ function handleValidationErrors(req, res, next) {
 // Whitelist of allowed sort columns to prevent SQL injection
 const allowedSortColumns = ['date_read', 'rating', 'title', 'author', 'id'];
 
-async function getBooks() {
+async function getBooks(sortBy = 'date_read') {
   try {
     // Check database connection status
     if (!isDatabaseConnected()) {
@@ -194,9 +191,9 @@ async function getBooks() {
     const queryResult = await db.query(
       `SELECT * FROM books ORDER BY ${sortBy} DESC`
     );
-    books = queryResult.rows;
+    const books = queryResult.rows; // Local variable instead of global
     console.log("QUERY SUCCESSFUL");
-    console.log(books);
+    console.log(`Retrieved ${books.length} books sorted by ${sortBy}`);
     return books;
   } catch (err) {
     console.error('Error in getBooks:', err.message);
@@ -205,7 +202,10 @@ async function getBooks() {
 }
 
 app.get("/", requireDatabaseConnection, async (req, res) => {
-  books = await getBooks();
+  // Get sort parameter from query string, default to 'date_read'
+  const sortBy = req.query.sort || 'date_read';
+  
+  const books = await getBooks(sortBy);
   if (books.error) {
     console.log(`ERROR: ${books.error.message}`);
     // Return a user-friendly error page instead of broken template
@@ -220,7 +220,12 @@ app.get("/", requireDatabaseConnection, async (req, res) => {
       </html>
     `);
   }
-  res.render("index.ejs", { books: books });
+  
+  // Pass both books and current sort parameter to template
+  res.render("index.ejs", { 
+    books: books, 
+    currentSort: sortBy 
+  });
 });
 
 app.get("/sort", requireDatabaseConnection, (req, res) => {
@@ -228,13 +233,13 @@ app.get("/sort", requireDatabaseConnection, (req, res) => {
   
   // Validate sort parameter against whitelist
   if (allowedSortColumns.includes(requestedSort)) {
-    sortBy = requestedSort;
+    // Redirect to home page with sort parameter in URL
+    res.redirect(`/?sort=${requestedSort}`);
   } else {
     console.warn(`Invalid sort parameter rejected: ${requestedSort}`);
-    // Keep current sortBy value, don't change it
+    // Redirect to home page with default sort
+    res.redirect('/?sort=date_read');
   }
-  
-  res.redirect("/");
 });
 
 app.get("/new", (req, res) => {
